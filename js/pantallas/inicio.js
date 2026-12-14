@@ -3,6 +3,7 @@
 
 import {
   habitaciones, alternarOcupacion, temperaturaExterior, formatoTemperatura, objetivo,
+  casaVacia, TEMPERATURA_AHORRO,
 } from '../datos.js';
 
 export const tab = 'inicio';
@@ -14,6 +15,24 @@ function cabecera() {
   return `
     <h1 class="titulo">RutinIA</h1>
     <p class="texto secundario mt-8">${dia} · Exterior ${temperaturaExterior()} °C</p>`;
+}
+
+function avisoEstado() {
+  if (casaVacia()) {
+    return `
+      <div class="aviso mt-24">
+        <p class="subtitulo">Casa vacía · calefacción en modo ahorro</p>
+        <p class="nota secundario mt-8">Todas las habitaciones bajan a ${formatoTemperatura(TEMPERATURA_AHORRO)}
+          hasta que vuelva alguien.</p>
+      </div>`;
+  }
+  const ocupadas = habitaciones().filter((h) => h.ocupada).length;
+  return `
+    <div class="aviso aviso--neutro mt-24">
+      <p class="subtitulo">Hay alguien en casa</p>
+      <p class="nota secundario mt-8">${ocupadas} ${ocupadas === 1 ? 'habitación ocupada' : 'habitaciones ocupadas'}
+        a temperatura de confort.</p>
+    </div>`;
 }
 
 function tarjeta(h) {
@@ -42,7 +61,8 @@ function tarjeta(h) {
 export function render(contenedor) {
   contenedor.innerHTML = `
     ${cabecera()}
-    <section class="pila mt-24">
+    ${avisoEstado()}
+    <section class="pila mt-16">
       ${habitaciones().map(tarjeta).join('')}
     </section>`;
 
