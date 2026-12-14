@@ -1,0 +1,149 @@
+/* =====================================================================
+   RutinIA · Estilos globales
+   Colores y tipografía = estilos definidos en el mockup de Figma.
+   ===================================================================== */
+
+:root {
+  /* Colores (mismos nombres que los estilos de Figma) */
+  --fondo: #F5F5F2;
+  --tarjeta: #FFFFFF;
+  --borde: #E5E5E5;
+  --principal: #3BAA5C;
+  --principal-claro: #E3F6E8;
+  --texto-principal: #1E1E1E;
+  --texto-secundario: #7A7A7A;
+  --vacia: #B0B0B0;
+  --aviso: #D9534F;
+
+  /* Medidas comunes */
+  --margen: 24px;
+  --radio-tarjeta: 16px;
+  --radio-boton: 12px;
+  --alto-barra: 72px;
+  --ancho-max: 430px;   /* ancho de un móvil grande */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: #DADAD5;          /* fuera del "móvil" en pantallas anchas */
+  color: var(--texto-principal);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* El "móvil": ocupa toda la pantalla en un teléfono y se centra en un ordenador */
+#app {
+  max-width: var(--ancho-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--fondo);
+  position: relative;
+}
+
+#pantalla {
+  padding: 56px var(--margen) calc(var(--alto-barra) + 32px);
+}
+body.sin-barra #pantalla { padding-bottom: 32px; }
+
+/* ---------- Tipografía (= estilos de texto de Figma) ---------- */
+.titulo    { font-size: 24px; font-weight: 700; line-height: 1.25; }
+.subtitulo { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.texto     { font-size: 14px; font-weight: 400; line-height: 1.4; }
+.nota      { font-size: 12px; font-weight: 400; line-height: 1.35; }
+
+.secundario { color: var(--texto-secundario); }
+.destacado  { color: var(--principal); }
+.alerta     { color: var(--aviso); }
+
+/* ---------- Bloques reutilizables ---------- */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  padding: 16px;
+}
+
+.aviso {
+  background: var(--principal-claro);
+  border-radius: var(--radio-boton);
+  padding: 16px;
+}
+
+.boton {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radio-boton);
+  background: var(--principal);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 48px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.boton:active { filter: brightness(0.92); }
+
+.boton--secundario {
+  background: var(--tarjeta);
+  color: var(--principal);
+  border: 2px solid var(--principal);
+  line-height: 44px;
+}
+
+.boton--peligro {
+  background: var(--tarjeta);
+  color: var(--aviso);
+  border: 1px solid var(--aviso);
+  line-height: 46px;
+}
+
+/* Indicador de ocupación (círculo de 10 px del mockup) */
+.punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vacia);
+  vertical-align: middle;
+}
+.punto--ocupada { background: var(--principal); }
+
+/* Espaciados verticales rápidos */
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.pila > * + * { margin-top: 12px; }   /* separa hijos en columna */
+
+/* ---------- Barra de navegación inferior ---------- */
+.barra {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, var(--ancho-max));
+  height: var(--alto-barra);
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--tarjeta);
+  border-top: 1px solid var(--borde);
+  z-index: 10;
+}
+.barra a {
+  font-size: 12px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+  padding: 12px 8px;
+}
+.barra a.activa {
+  color: var(--principal);
+  font-weight: 600;
+}
+body.sin-barra .barra { display: none; }
