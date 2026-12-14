@@ -15,7 +15,7 @@ Abrir `index.html` con un servidor local, por ejemplo:
 y visitar http://localhost:8000 (usar la vista móvil del navegador: F12 → Ctrl+Shift+M).
 
 ## Versión publicada
-https://TU_USUARIO.github.io/rutinia-app/
+https://manuelestevezpapa.github.io/rutinia-app/
 
 ## Flujo de trabajo
 - Una rama por tarea de Taiga: `tarea/TG-<número>-<descripción>`.
