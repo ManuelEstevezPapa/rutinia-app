@@ -15,6 +15,15 @@ const estado = {
   ],
 };
 
+// Temperaturas objetivo cuando no se usa una habitación (°C)
+export const TEMPERATURA_MANTENIMIENTO = 18;   // habitación vacía, pero hay alguien en casa
+export const TEMPERATURA_AHORRO = 16;          // toda la casa vacía
+
+// Simulación física muy simple: cada PASO_MS la temperatura se acerca
+// VARIACION grados a su objetivo.
+const PASO_MS = 2000;
+const VARIACION = 0.1;
+
 function avisar() {
   window.dispatchEvent(new Event('datos-actualizados'));
 }
@@ -41,6 +50,34 @@ export function alternarOcupacion(id) {
   h.ocupada = !h.ocupada;
   avisar();
 }
+
+/** true si no hay nadie en ninguna habitación. */
+export function casaVacia() {
+  return estado.habitaciones.every((h) => !h.ocupada);
+}
+
+/**
+ * Temperatura a la que la calefacción lleva la habitación:
+ * ocupada -> su confort; vacía con gente en casa -> mantenimiento;
+ * casa vacía -> ahorro.
+ */
+export function objetivo(h) {
+  if (h.ocupada) return h.confort;
+  return casaVacia() ? TEMPERATURA_AHORRO : TEMPERATURA_MANTENIMIENTO;
+}
+
+// Bucle de simulación: acerca cada habitación a su objetivo
+setInterval(() => {
+  let cambios = false;
+  for (const h of estado.habitaciones) {
+    const diferencia = objetivo(h) - h.temperatura;
+    if (Math.abs(diferencia) < 0.05) continue;
+    const paso = Math.sign(diferencia) * Math.min(VARIACION, Math.abs(diferencia));
+    h.temperatura = Math.round((h.temperatura + paso) * 10) / 10;
+    cambios = true;
+  }
+  if (cambios) avisar();
+}, PASO_MS);
 
 /** 17.0 -> "17,0 °C" */
 export function formatoTemperatura(grados) {
