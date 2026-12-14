@@ -147,3 +147,30 @@ body.sin-barra #pantalla { padding-bottom: 32px; }
   font-weight: 600;
 }
 body.sin-barra .barra { display: none; }
+
+/* ---------- Tarjeta de habitación (Inicio) ---------- */
+.tarjeta-habitacion {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta-habitacion:active { background: #FAFAF8; }
+.tarjeta-habitacion__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Botón pequeño (simulaciones y acciones secundarias) */
+.chip {
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--fondo);
+  color: var(--texto-secundario);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.chip:active { background: var(--borde); }

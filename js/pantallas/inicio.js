@@ -1,10 +1,54 @@
 // Pantalla «Inicio» · ruta #/inicio · historias de Taiga: #4, #10, #11
-// Esqueleto provisional: se sustituye en la tarea de implementación de esta pantalla.
+// Estado de la casa: una tarjeta por habitación con su ocupación y temperatura.
 
-export const tab = 'inicio';   // pestaña activa de la barra
+import { habitaciones, alternarOcupacion, temperaturaExterior, formatoTemperatura } from '../datos.js';
+
+export const tab = 'inicio';
+
+function cabecera() {
+  const ahora = new Intl.DateTimeFormat('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' })
+    .format(new Date());
+  const dia = ahora.charAt(0).toUpperCase() + ahora.slice(1);
+  return `
+    <h1 class="titulo">RutinIA</h1>
+    <p class="texto secundario mt-8">${dia} · Exterior ${temperaturaExterior()} °C</p>`;
+}
+
+function tarjeta(h) {
+  const nota = h.proximoEncendido
+    ? `Próximo encendido: ${h.proximoEncendido}`
+    : 'Sin encendidos previstos hoy';
+  return `
+    <a class="tarjeta tarjeta-habitacion" href="#/habitacion/${h.id}">
+      <div class="tarjeta-habitacion__fila">
+        <span class="subtitulo">${h.nombre}</span>
+        <span class="titulo">${formatoTemperatura(h.temperatura)}</span>
+      </div>
+      <div class="tarjeta-habitacion__fila mt-8">
+        <span class="nota secundario">
+          <span class="punto ${h.ocupada ? 'punto--ocupada' : ''}"></span>
+          ${h.ocupada ? 'Ocupada' : 'Vacía'}
+        </span>
+        <button class="chip" data-ocupacion="${h.id}" type="button">
+          ${h.ocupada ? 'Simular salida' : 'Simular entrada'}
+        </button>
+      </div>
+      <p class="nota secundario mt-8">${nota}</p>
+    </a>`;
+}
 
 export function render(contenedor) {
   contenedor.innerHTML = `
-    <h1 class="titulo">Inicio</h1>
-    <p class="texto secundario mt-8">Pantalla en construcción.</p>`;
+    ${cabecera()}
+    <section class="pila mt-24">
+      ${habitaciones().map(tarjeta).join('')}
+    </section>`;
+
+  // Botón de simulación: cambia la ocupación sin abrir el detalle de la habitación
+  for (const boton of contenedor.querySelectorAll('[data-ocupacion]')) {
+    boton.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      alternarOcupacion(boton.dataset.ocupacion);
+    });
+  }
 }
