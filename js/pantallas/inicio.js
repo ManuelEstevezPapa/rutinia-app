@@ -1,7 +1,9 @@
 // Pantalla «Inicio» · ruta #/inicio · historias de Taiga: #4, #10, #11
 // Estado de la casa: una tarjeta por habitación con su ocupación y temperatura.
 
-import { habitaciones, alternarOcupacion, temperaturaExterior, formatoTemperatura } from '../datos.js';
+import {
+  habitaciones, alternarOcupacion, temperaturaExterior, formatoTemperatura, objetivo,
+} from '../datos.js';
 
 export const tab = 'inicio';
 
@@ -33,7 +35,7 @@ function tarjeta(h) {
           ${h.ocupada ? 'Simular salida' : 'Simular entrada'}
         </button>
       </div>
-      <p class="nota secundario mt-8">${nota}</p>
+      <p class="nota secundario mt-8">Objetivo: ${formatoTemperatura(objetivo(h))} · ${nota}</p>
     </a>`;
 }
 
