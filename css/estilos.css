@@ -174,3 +174,9 @@ body.sin-barra .barra { display: none; }
   cursor: pointer;
 }
 .chip:active { background: var(--borde); }
+
+/* Aviso sin destacar (estado normal) */
+.aviso--neutro {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+}
