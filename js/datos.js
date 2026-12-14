@@ -51,6 +51,18 @@ export function alternarOcupacion(id) {
   avisar();
 }
 
+// Límites de la temperatura de confort que puede elegir la familia (°C)
+export const CONFORT_MIN = 15;
+export const CONFORT_MAX = 25;
+
+/** Sube (+0,5) o baja (-0,5) la temperatura de confort de una habitación. */
+export function cambiarConfort(id, incremento) {
+  const h = habitacion(id);
+  if (!h) return;
+  h.confort = Math.min(CONFORT_MAX, Math.max(CONFORT_MIN, h.confort + incremento));
+  avisar();
+}
+
 /** true si no hay nadie en ninguna habitación. */
 export function casaVacia() {
   return estado.habitaciones.every((h) => !h.ocupada);

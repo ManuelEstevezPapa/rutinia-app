@@ -180,3 +180,44 @@ body.sin-barra .barra { display: none; }
   background: var(--tarjeta);
   border: 1px solid var(--borde);
 }
+
+/* ---------- Detalle de habitación ---------- */
+.enlace-volver {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+}
+.temperatura-grande {
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+}
+.fila-confort {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.selector__valor {
+  min-width: 64px;
+  text-align: center;
+  color: var(--principal);
+}
+.selector__boton {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--principal-claro);
+  color: var(--principal);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.selector__boton:active { filter: brightness(0.92); }
+.selector__boton:disabled { opacity: 0.4; cursor: default; }
