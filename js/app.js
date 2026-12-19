@@ -17,6 +17,8 @@ import * as resumen from './pantallas/resumen.js';
 import * as detalle from './pantallas/detalle.js';
 import * as ausencia from './pantallas/ausencia.js';
 import * as avisoRed from './pantallas/avisoRed.js';
+import './avisos.js';       // notificaciones (aviso de ausencia)
+import './simulacion.js';   // panel ⚙ para cambiar las variables de la simulación
 
 const RUTAS = [
   { patron: /^\/inicio$/,                pantalla: inicio },
