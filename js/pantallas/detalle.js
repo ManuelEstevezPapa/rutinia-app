@@ -1,13 +1,27 @@
-// Pantalla «Detalle de habitación» · ruta #/habitacion/<id> · historias de Taiga: #12, #13, #14, #15, #19
+// Pantalla «Detalle de habitación» · ruta #/habitacion/<id> · historias de Taiga: #11, #14, #15, #19
 // Temperatura actual y temperatura de confort ajustable con los botones − y +.
 
 import {
-  habitacion, cambiarConfort, objetivo, formatoTemperatura, CONFORT_MIN, CONFORT_MAX,
+  habitacion, cambiarConfort, objetivo, formatoTemperatura, CONFORT_MIN, CONFORT_MAX, precalentamiento,
 } from '../datos.js';
 
 export const tab = 'inicio';
 
 const PASO_CONFORT = 0.5;
+
+function explicacion(h) {
+  if (h.ocupada) return 'Está ocupada: la calefacción la lleva a su temperatura de confort.';
+  const p = precalentamiento(h);
+  if (p?.fase === 'activo') {
+    return `Se está precalentando: soléis usarla a las ${p.uso} y estará a
+      ${formatoTemperatura(h.confort)} para entonces.`;
+  }
+  let texto = `Está vacía: la calefacción la mantiene a ${formatoTemperatura(objetivo(h))}.`;
+  if (p?.fase === 'pendiente') {
+    texto += ` Se encenderá a las ${p.encendido} para estar a ${formatoTemperatura(h.confort)} a las ${p.uso}.`;
+  }
+  return texto;
+}
 
 export function render(contenedor, [id]) {
   const h = habitacion(id);
@@ -37,12 +51,7 @@ export function render(contenedor, [id]) {
                 aria-label="Subir temperatura de confort" ${h.confort >= CONFORT_MAX ? 'disabled' : ''}>+</button>
       </div>
     </div>
-    <p class="nota secundario mt-8">
-      ${h.ocupada
-        ? 'Está ocupada: la calefacción la lleva a su temperatura de confort.'
-        : `Está vacía: la calefacción la mantiene a ${formatoTemperatura(objetivo(h))}.
-           Cuando haya alguien, usará la temperatura de confort.`}
-    </p>`;
+    <p class="nota secundario mt-8">${explicacion(h)}</p>`;
 
   for (const boton of contenedor.querySelectorAll('[data-confort]')) {
     boton.addEventListener('click', () => cambiarConfort(h.id, Number(boton.dataset.confort) * PASO_CONFORT));

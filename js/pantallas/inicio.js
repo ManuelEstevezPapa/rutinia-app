@@ -3,21 +3,36 @@
 
 import {
   habitaciones, alternarOcupacion, temperaturaExterior, formatoTemperatura, objetivo,
-  casaVacia, TEMPERATURA_AHORRO,
+  casaVacia, TEMPERATURA_AHORRO, horaActual, adelantarReloj, precalentamiento, precalentando,
 } from '../datos.js';
+
+const MINUTOS_ADELANTAR = 15;
 
 export const tab = 'inicio';
 
 function cabecera() {
-  const ahora = new Intl.DateTimeFormat('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' })
-    .format(new Date());
-  const dia = ahora.charAt(0).toUpperCase() + ahora.slice(1);
+  const dia = new Intl.DateTimeFormat('es-ES', { weekday: 'long' }).format(new Date());
   return `
     <h1 class="titulo">RutinIA</h1>
-    <p class="texto secundario mt-8">${dia} · Exterior ${temperaturaExterior()} °C</p>`;
+    <div class="tarjeta-habitacion__fila mt-8">
+      <p class="texto secundario">
+        ${dia.charAt(0).toUpperCase() + dia.slice(1)}, ${horaActual()} · Exterior ${formatoTemperatura(temperaturaExterior())}
+      </p>
+      <button class="chip" id="adelantar" type="button">+${MINUTOS_ADELANTAR} min</button>
+    </div>`;
 }
 
 function avisoEstado() {
+  const calentando = habitaciones().filter(precalentando);
+  if (casaVacia() && calentando.length) {
+    const h = calentando[0];
+    return `
+      <div class="aviso mt-24">
+        <p class="subtitulo">Casa vacía · precalentando ${h.nombre.toLowerCase()}</p>
+        <p class="nota secundario mt-8">Estará a ${formatoTemperatura(h.confort)} a las ${h.horaUso}, cuando
+          soléis llegar. El resto de la casa sigue en ahorro.</p>
+      </div>`;
+  }
   if (casaVacia()) {
     return `
       <div class="aviso mt-24">
@@ -35,10 +50,16 @@ function avisoEstado() {
     </div>`;
 }
 
+function notaPrecalentamiento(h) {
+  const p = precalentamiento(h);
+  if (!p || p.fase === 'terminado') return 'Sin más encendidos previstos hoy';
+  if (h.ocupada) return `Uso habitual: ${p.uso}`;
+  if (p.fase === 'activo') return `<span class="destacado">Precalentando para las ${p.uso}</span>`;
+  return `Encendido previsto: ${p.encendido} (para las ${p.uso})`;
+}
+
 function tarjeta(h) {
-  const nota = h.proximoEncendido
-    ? `Próximo encendido: ${h.proximoEncendido}`
-    : 'Sin encendidos previstos hoy';
+  const nota = notaPrecalentamiento(h);
   return `
     <a class="tarjeta tarjeta-habitacion" href="#/habitacion/${h.id}">
       <div class="tarjeta-habitacion__fila">
@@ -65,6 +86,9 @@ export function render(contenedor) {
     <section class="pila mt-16">
       ${habitaciones().map(tarjeta).join('')}
     </section>`;
+
+  // Simulación: adelantar el reloj para ver el precalentamiento sin esperar
+  contenedor.querySelector('#adelantar').addEventListener('click', () => adelantarReloj(MINUTOS_ADELANTAR));
 
   // Botón de simulación: cambia la ocupación sin abrir el detalle de la habitación
   for (const boton of contenedor.querySelectorAll('[data-ocupacion]')) {
