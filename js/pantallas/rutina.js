@@ -2,11 +2,12 @@
 // Progreso del aprendizaje y horario aprendido de cada habitación en una línea de tiempo de 24 h.
 
 import {
-  aprendizaje, habitaciones, precalentamiento, formatoTemperatura, ajustes, minutosActuales, horaActual, diaSemana,
+  aprendizaje, habitaciones, precalentamiento, formatoTemperatura, ajustes, minutosActuales, horaActual, diaSemana, hayHoraPunta,
 } from '../datos.js';
 import { nombreDia } from '../componentes.js';
 
 let diaElegido = null;   // día que se muestra (null = hoy)
+window.addEventListener('simulacion-reiniciada', () => { diaElegido = null; });
 
 export const tab = 'rutina';
 
@@ -95,7 +96,7 @@ export function render(contenedor) {
       <span class="leyenda leyenda--calentar"></span> Precalentando
       <span class="leyenda leyenda--uso"></span> Hora de uso
       <span class="leyenda leyenda--ahora"></span> Ahora (${horaActual()})
-      ${ajustes.evitarHoraPunta ? `· Hora punta ${ajustes.horaPuntaInicio}–${ajustes.horaPuntaFin}` : ''}
+      · ${hayHoraPunta(dia) ? `Hora punta ${ajustes.horaPuntaInicio}–${ajustes.horaPuntaFin}` : 'Sin hora punta (fin de semana)'}
     </p>`;
 
   for (const boton of contenedor.querySelectorAll('[data-dia]')) {

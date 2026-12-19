@@ -498,3 +498,12 @@ body.sin-barra .barra { display: none; }
   opacity: 1;
   background: linear-gradient(rgba(217, 83, 79, 0.7), rgba(217, 83, 79, 0.7)) center / 2px 100% no-repeat;
 }
+
+/* Resumen mensual: hasta 31 barras */
+.grafico--mes .grafico__area,
+.grafico--mes .grafico__etiquetas { gap: 2px; }
+.grafico--mes .grafico__barra { border-radius: 3px 3px 0 0; }
+.grafico--mes .grafico__etiquetas span { font-size: 10px; overflow: visible; white-space: nowrap; }
+.grafico__columna[data-tip]:hover .grafico__barra,
+.grafico__columna[data-tip]:focus .grafico__barra { filter: brightness(1.15); }
+.fila-dato__hora { width: 48px; line-height: 1.3; }

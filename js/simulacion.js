@@ -8,8 +8,8 @@
 import {
   ajustes, habitaciones, horaActual, temperaturaExterior, formatoTemperatura, objetivo,
   precalentamiento, alternarOcupacion, adelantarReloj, cambiarAjuste, ponerHora,
-  ponerTemperaturaExterior, ponerTemperatura, ponerHoraUso, reiniciar, consumoHoy, reiniciarConsumo, enHoraPunta,
-  horaUso, diaSemana, estadoAusencia, simularNoVuelven, quitarAusencia, generarHistorial, simularPeticionRed, peticionRed, estadoCalefaccion, formatoPotencia, potenciaActual,
+  ponerTemperaturaExterior, ponerTemperatura, ponerHoraUso, reiniciar, consumoHoy, reiniciarConsumo, enHoraPunta, hayHoraPunta,
+  horaUso, diaSemana, estadoAusencia, simularNoVuelven, quitarAusencia, generarHistorial, simularPeticionRed, mesAnterior, ponerConsumoMesAnterior, peticionRed, estadoCalefaccion, formatoPotencia, potenciaActual,
 } from './datos.js';
 import { nombreDia } from './componentes.js';
 
@@ -25,7 +25,6 @@ const VELOCIDADES = [
   { ms: 100,  texto: '1 min cada 0,1 s' },
 ];
 
-// Variables numéricas editables: [clave en ajustes, etiqueta, paso]
 // Campo numérico de una variable de `ajustes`
 function numero(clave, texto, paso) {
   return `
@@ -74,7 +73,7 @@ function fase(h) {
   if (h.ocupada) return '<span class="destacado">ocupada</span>';
   if (h.manual > 0) return `<span class="destacado">a mano</span> (quedan ${h.manual} min)`;
   if (!p) return 'sin uso hoy';
-  if (p.fase === 'pausado') return '<span class="alerta">en pausa (ausencia)</span>';
+  if (p.fase === 'pausado') return `<span class="alerta">en pausa (${p.porRed ? 'petición de la red' : 'ausencia'})</span>`;
   if (p.fase === 'activo') return `<span class="destacado">precalentando</span> (${p.minutos} min)`;
   const ajuste = { adelantado: ', adelantado', retrasado: ', retrasado', enPunta: ', en punta' }[p.ajuste] ?? '';
   if (p.fase === 'pendiente') return `enciende ${p.encendido} (${p.minutos} min${ajuste})`;
@@ -137,6 +136,7 @@ function construir() {
       <span class="nota" data-vivo="red"></span>
       <button class="chip" data-accion="peticionRed" type="button">Simular petición</button>
     </div>
+    ${casilla('puntaSoloLaborables', 'Hora punta solo de lunes a viernes')}
     ${numero('retrasoRed', 'Retraso que pide la red (min)', 5)}`;
 
   const contador = `
@@ -145,10 +145,14 @@ function construir() {
       <button class="chip" data-accion="consumoCero" type="button">Poner a 0</button>
     </div>
     <div class="panel-sim__fila">
-      <span class="nota">Inventar los 6 días anteriores con una media de
-        <input type="number" step="0.5" value="9" data-media-historial> kWh</span>
+      <span class="nota">Inventar los días anteriores de este mes con una media de
+        <input type="number" step="0.5" value="9.5" data-media-historial> kWh/día</span>
       <button class="chip" data-accion="historial" type="button">Generar</button>
     </div>
+    <label class="panel-sim__fila">
+      <span class="nota">Consumo total del mes anterior (kWh)</span>
+      <input type="number" step="5" data-accion="mesAnterior" value="${mesAnterior().total.toFixed(0)}">
+    </label>
     ${numero('consumoHorarioFijo', 'Consumo con horario fijo, para comparar (kWh/día)', 0.5)}`;
 
   const casa = `
@@ -213,9 +217,14 @@ function actualizar() {
       input.value = ajustes[input.dataset.ajuste];
     }
   }
+  const campoHora = panel.querySelector('[data-accion="hora"]');
+  if (campoHora !== document.activeElement) campoHora.value = horaActual();
+  const anterior = panel.querySelector('[data-accion="mesAnterior"]');
+  if (anterior !== document.activeElement) anterior.value = mesAnterior().total.toFixed(0);
   const exterior = panel.querySelector('[data-accion="exterior"]');
   if (exterior !== document.activeElement) exterior.value = temperaturaExterior().toFixed(1);
-  panel.querySelector('[data-vivo="punta"]').innerHTML = enHoraPunta() ? '<span class="alerta">(ahora)</span>' : '';
+  panel.querySelector('[data-vivo="punta"]').innerHTML = enHoraPunta() ? '<span class="alerta">(ahora)</span>'
+    : hayHoraPunta() ? '' : '(hoy no hay)';
   const a = estadoAusencia();
   panel.querySelector('[data-vivo="ausencia"]').innerHTML =
     a.aviso ? `<span class="alerta">Aviso de ausencia activo</span> (${a.aviso.nombre}, ${a.aviso.hora})`
@@ -255,10 +264,11 @@ function conectar() {
   $('[data-accion="historial"]').addEventListener('click', () =>
     generarHistorial(Number($('[data-media-historial]').value) || 9));
   $('[data-accion="consumoCero"]').addEventListener('click', () => reiniciarConsumo());
+  $('[data-accion="mesAnterior"]').addEventListener('change', (e) => ponerConsumoMesAnterior(Number(e.target.value)));
   for (const input of panel.querySelectorAll('[data-ajuste-hora]')) {
     input.addEventListener('change', () => input.value && cambiarAjuste(input.dataset.ajusteHora, input.value));
   }
-  $('[data-accion="reiniciar"]').addEventListener('click', () => { reiniciar(); construir(); });
+  $('[data-accion="reiniciar"]').addEventListener('click', () => { diaElegido = null; reiniciar(); construir(); });
 
   for (const b of panel.querySelectorAll('[data-adelantar]')) {
     b.addEventListener('click', () => adelantarReloj(Number(b.dataset.adelantar)));

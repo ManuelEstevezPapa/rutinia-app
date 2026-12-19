@@ -4,7 +4,7 @@
 
 import {
   habitacion, cambiarConfort, objetivo, formatoTemperatura, CONFORT_MIN, CONFORT_MAX, precalentamiento,
-  calentarAhora, dejarDeCalentar, finCalentarAhora, ajustes, casaVacia, estadoAusencia, minutosPorFrio,
+  calentarAhora, dejarDeCalentar, finCalentarAhora, ajustes, casaVacia, estadoAusencia, minutosPorFrio, hayHoraPunta,
 } from '../datos.js';
 import { etiquetaCalefaccion } from '../componentes.js';
 
@@ -18,8 +18,8 @@ function explicacion(h) {
   if (h.manual > 0) return `La has encendido a mano: se mantiene a ${formatoTemperatura(h.confort)} hasta las ${finCalentarAhora(h)}.`;
   const p = precalentamiento(h);
   if (p?.fase === 'activo') {
-    return `Se está precalentando: soléis usarla a las ${p.uso} y estará a
-      ${formatoTemperatura(h.confort)} para entonces.`;
+    return `Se está precalentando: ${p.cambiadoHoy ? 'habéis indicado que volvéis' : 'soléis usarla'} a las ${p.uso}
+      y estará a ${formatoTemperatura(h.confort)} para entonces.`;
   }
   return `Está vacía: la calefacción la mantiene a ${formatoTemperatura(objetivo(h))}.`;
 }
@@ -84,6 +84,8 @@ function porQue(h) {
     } else if (p.ajuste === 'enPunta') {
       motivos.push(`Coincide con la <span class="alerta">hora punta (${punta})</span>, pero adelantarlo obligaría a
         mantener la habitación caliente más de ${ajustes.maxAdelantoPunta} min con la casa vacía, así que se enciende a su hora.`);
+    } else if (ajustes.evitarHoraPunta && !hayHoraPunta()) {
+      motivos.push('Hoy es fin de semana: no hay hora punta.');
     } else if (ajustes.evitarHoraPunta) {
       motivos.push(`No coincide con la hora punta (${punta}).`);
     }

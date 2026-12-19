@@ -29,7 +29,7 @@ export function render(contenedor) {
   const intro = aviso
     ? `<div class="aviso aviso--alerta mt-24">
          <p class="subtitulo">¿Volvéis más tarde?</p>
-         <p class="nota mt-8">Soléis llegar a las ${aviso.hora} y todavía no hay nadie en casa. Para no calentar
+         <p class="nota mt-8">Soléis estar en casa a las ${aviso.hora} y todavía no hay nadie. Para no calentar
            una casa vacía, la calefacción ha vuelto al modo ahorro (${formatoTemperatura(ajustes.temperaturaAhorro)}).</p>
        </div>`
     : `<p class="texto secundario mt-8">Si hoy volvéis a otra hora, indicadla y RutinIA precalentará la casa para entonces.</p>`;

@@ -5,7 +5,7 @@
 import {
   habitaciones, temperaturaExterior, formatoTemperatura, objetivo,
   casaVacia, ajustes, horaActual, precalentamiento, precalentando, finCalentarAhora, enHoraPunta, consumoHoy,
-  estadoAusencia, peticionRed, responderPeticionRed, formatoPotencia, potenciaActual, diaSemana,
+  estadoAusencia, peticionRed, responderPeticionRed, hayHoraPunta, formatoPotencia, potenciaActual, diaSemana,
 } from '../datos.js';
 import { etiquetaCalefaccion, nombreDia } from '../componentes.js';
 
@@ -24,6 +24,14 @@ function cabecera() {
 
 function avisoRed() {
   const r = peticionRed();
+  if (r?.activo) {
+    return `
+      <div class="aviso aviso--neutro mt-24">
+        <p class="subtitulo">Ayudando a la red hasta las ${r.hasta}</p>
+        <p class="nota secundario mt-8">Has aceptado retrasar ${r.minutos} min el encendido: los precalentamientos
+          esperan hasta entonces. Las habitaciones ocupadas no se ven afectadas.</p>
+      </div>`;
+  }
   if (!r || r.estado !== 'pendiente') return '';
   return `
     <div class="aviso aviso--neutro mt-24">
@@ -67,8 +75,8 @@ function avisoEstado() {
     return `
       <div class="aviso mt-24">
         <p class="subtitulo">Casa vacía · precalentando ${h.nombre.toLowerCase()}</p>
-        <p class="nota secundario mt-8">Estará a ${formatoTemperatura(h.confort)} a las ${precalentamiento(h).uso}, cuando
-          ${precalentamiento(h).cambiadoHoy ? 'volváis' : 'soléis llegar'}. ${ajustes.prepararResto
+        <p class="nota secundario mt-8">Estará a ${formatoTemperatura(h.confort)} a las ${precalentamiento(h).uso}
+          (${precalentamiento(h).cambiadoHoy ? 'cuando volváis' : 'su hora de uso habitual'}). ${ajustes.prepararResto
             ? `El resto de la casa sube a ${formatoTemperatura(ajustes.temperaturaMantenimiento)}.`
             : 'El resto de la casa sigue en ahorro.'}</p>
         ${vuelta}${otraHora}
@@ -87,8 +95,8 @@ function avisoEstado() {
   return `
     <div class="aviso aviso--neutro mt-24">
       <p class="subtitulo">Hay alguien en casa</p>
-      <p class="nota secundario mt-8">${ocupadas} ${ocupadas === 1 ? 'habitación ocupada' : 'habitaciones ocupadas'}
-        a temperatura de confort.</p>
+      <p class="nota secundario mt-8">${ocupadas} ${ocupadas === 1 ? 'habitación ocupada' : 'habitaciones ocupadas'}:
+        la calefacción ${ocupadas === 1 ? 'la lleva' : 'las lleva'} a su temperatura de confort.</p>
     </div>`;
 }
 
@@ -116,7 +124,7 @@ function tarjetaConsumo() {
         <span class="titulo">${kwh(c.total)}</span>
       </div>
       <p class="nota mt-8"><span class="destacado">${c.porcentajeFuera} % fuera de la hora punta</span>
-        <span class="secundario">(${ajustes.horaPuntaInicio}–${ajustes.horaPuntaFin})</span></p>
+        <span class="secundario">(${hayHoraPunta() ? `${ajustes.horaPuntaInicio}–${ajustes.horaPuntaFin}` : 'hoy no hay hora punta'})</span></p>
       <p class="nota secundario mt-8">${kwh(c.fuera)} fuera · ${kwh(c.punta)} en hora punta</p>
     </div>`;
 }

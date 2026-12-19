@@ -2,6 +2,7 @@
 // Lista de los datos que RutinIA guarda en el miniservidor de casa, con opción de borrarlos.
 
 import { registro, borrarDato, borrarTodosLosDatos } from '../datos.js';
+import { nombreDia } from '../componentes.js';
 
 export const tab = 'privacidad';
 
@@ -18,7 +19,7 @@ let confirmarTodo = false;   // «Borrar todo» pide una segunda pulsación
 function fila(d) {
   return `
     <div class="fila-dato">
-      <span class="nota secundario fila-dato__hora">${d.hora}</span>
+      <span class="nota secundario fila-dato__hora">${nombreDia(d.dia).slice(0, 3)} ${d.diaMes}<br>${d.hora}</span>
       <span class="fila-dato__texto">
         <span class="nota secundario">${ETIQUETA[d.tipo] ?? d.tipo}</span><br>
         <span class="texto">${d.texto}</span>

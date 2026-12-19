@@ -27,7 +27,7 @@ function actualizar() {
   notificacion.innerHTML = `
     <p class="nota secundario">RutinIA · ahora</p>
     <p class="subtitulo mt-8">¿Volvéis más tarde?</p>
-    <p class="nota mt-8">Soléis llegar a las ${aviso.hora} y no hay nadie en casa. La calefacción ha vuelto al modo ahorro.</p>
+    <p class="nota mt-8">Soléis estar en casa a las ${aviso.hora} y no hay nadie. La calefacción ha vuelto al modo ahorro.</p>
     <div class="notificacion__botones mt-16">
       <a class="chip chip--principal" href="#/ausencia">Indicar hora de vuelta</a>
       <button class="chip" type="button" data-cerrar>Cerrar</button>
