@@ -5,7 +5,7 @@
 // Si añadís archivos nuevos, incluidlos en ARCHIVOS y subid la VERSION.
 // =====================================================================
 
-const VERSION = 'rutinia-v1';
+const VERSION = 'rutinia-v4';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -13,6 +13,9 @@ const ARCHIVOS = [
   'css/estilos.css',
   'js/app.js',
   'js/datos.js',
+  'js/simulacion.js',
+  'js/avisos.js',
+  'js/componentes.js',
   'js/pantallas/inicio.js',
   'js/pantallas/rutina.js',
   'js/pantallas/privacidad.js',
